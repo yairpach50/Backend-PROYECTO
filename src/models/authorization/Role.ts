@@ -1,0 +1,32 @@
+// models/Role.ts
+import { Model, DataTypes } from "sequelize";
+import { sequelize } from "../../database/db_pets";
+import { RoleUser } from "././RoleUser";
+import { ResourceRole } from "./ResourceRole";
+
+export class Role extends Model {
+  public id!: number;
+  public name!: string;
+  public is_active!: "ACTIVE" | "INACTIVE";
+}
+
+export interface RoleI {
+  id?: number;
+  name: string;
+  is_active?: "ACTIVE" | "INACTIVE";
+}
+
+Role.init(
+  {
+    name: { type: DataTypes.STRING, allowNull: false },
+    is_active: { type: DataTypes.ENUM("ACTIVE","INACTIVE"), defaultValue: "ACTIVE" },
+  },
+  { tableName: "roles", sequelize, timestamps: false }
+);
+
+// Relaciones
+Role.hasMany(RoleUser, { foreignKey: 'role_id', sourceKey: "id" });
+RoleUser.belongsTo(Role, { foreignKey: 'role_id', targetKey: "id" });
+
+Role.hasMany(ResourceRole, { foreignKey: 'role_id', sourceKey: "id" });
+ResourceRole.belongsTo(Role, { foreignKey: 'role_id', targetKey: "id" });
